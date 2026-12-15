@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0xAnalysis — High-Probability Football Intelligence</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            panel: '#111827',
+            panelHover: '#162033',
+            borderDark: '#1F2937',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#090D16] text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-3 bg-slate-900 border border-emerald-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl shadow-black/60 text-sm font-medium">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#090D16]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/10 border border-emerald-500/40 flex items-center justify-center shadow-inner">
+          <span class="font-mono font-bold text-emerald-400 text-base tracking-tighter">0x</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-mono font-bold text-xl sm:text-2xl tracking-tight text-white">
+              0x<span class="text-emerald-400">Analysis</span>
+            </h1>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              &ge;70% VERIFIED SLATE
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            High-Probability Football Intelligence &bull; &ge;70% Consistency Filter
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Header Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="exportBtn" type="button" title="Export picks to JSON"
+          class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Export</span>
+        </button>
+
+        <label for="importInput" title="Import JSON backup"
+          class="cursor-pointer px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+          </svg>
+          <span>Import</span>
+          <input id="importInput" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <button id="resetBtn" type="button" title="Reset to default Dec 15 slate"
+          class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 border border-slate-700/80 hover:border-rose-500/40 text-xs font-medium transition">
+          Reset Slate
+        </button>
+
+        <button id="openModalBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Post New Qualified Pick</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Live KPI Summary Bar -->
+    <section aria-label="Performance KPIs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Qualified Picks</div>
+        <div id="kpiTotal" class="mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-white">8</div>
+        <div class="mt-1 text-[11px] text-slate-500">Threshold &ge; 70%</div>
+      </div>
+
+      <div class="bg-[#111827] border border-emerald-500/25 rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Strong Support</div>
+        <div id="kpiStrong" class="mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-emerald-400">1</div>
+        <div class="mt-1 text-[11px] text-slate-500">Est. Prob &ge; 80%</div>
+      </div>
+
+      <div class="bg-[#111827] border border-amber-500/25 rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Moderate Support</div>
+        <div id="kpiModerate" class="mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-amber-400">7</div>
+        <div class="mt-1 text-[11px] text-slate-500">Est. Prob 70% – 79%</div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Avg Est. Prob</div>
+        <div id="kpiAvgProb" class="mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-sky-400">74.6%</div>
+        <div class="mt-1 text-[11px] text-slate-500">Cross-indicator mean</div>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 bg-[#111827] border border-slate-800/90 rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Settled Win Rate</div>
+        <div id="kpiWinRate" class="mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-white">—</div>
+        <div id="kpiRecord" class="mt-1 text-[11px] text-slate-500">0W - 0L (8 Pending)</div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Control Panel -->
+    <section aria-label="Filter and Search Controls" class="bg-[#111827] border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search team, competition, or market..."
+            class="w-full pl-10 pr-4 py-2.5 bg-[#090D16] border border-slate-700/80 focus:border-emerald-500/60 focus:outline-none rounded-xl text-sm text-slate-100 placeholder-slate-500 transition" />
+        </div>
+
+        <!-- Active Slate Date Tag & Copy All Qualified Picks -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
+            Active Slate: <strong class="text-white">Tue, 15 Dec 2026</strong>
+          </span>
+          <button id="copyAllBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span>Copy Visible Slate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Pill Groups -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+        <!-- Verdict Filter -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Verdict</div>
+          <div id="verdictFilters" class="flex flex-wrap gap-1.5">
+            <button data-verdict="ALL" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-emerald-500 text-slate-950 font-semibold">All Qualified</button>
+            <button data-verdict="STRONG SUPPORT" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">STRONG SUPPORT</button>
+            <button data-verdict="MODERATE SUPPORT" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">MODERATE SUPPORT</button>
+          </div>
+        </div>
+
+        <!-- Market Type Filter -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Market Category</div>
+          <div id="marketFilters" class="flex flex-wrap gap-1.5">
+            <button data-market="ALL" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-emerald-500 text-slate-950 font-semibold">All Markets</button>
+            <button data-market="Match Winner" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">Match Winner</button>
+            <button data-market="Goals Market" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">Goals Market</button>
+          </div>
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Result Status</div>
+          <div id="statusFilters" class="flex flex-wrap gap-1.5">
+            <button data-status="ALL" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-emerald-500 text-slate-950 font-semibold">All</button>
+            <button data-status="Pending" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">Pending</button>
+            <button data-status="Won" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">Won</button>
+            <button data-status="Lost" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">Lost</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qualified Picks Grid -->
+    <section aria-label="Qualified Picks Feed">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-mono uppercase tracking-wider text-slate-400">
+          Showing <span id="visibleCount" class="text-white font-bold">8</span> Qualified Selections
+        </h2>
+        <span class="text-xs text-slate-500">Strict &ge;70% Multi-Indicator Discipline</span>
+      </div>
+
+      <div id="picksGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Cards injected dynamically by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-[#111827] border border-slate-800 rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 mx-auto flex items-center justify-center text-slate-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-semibold text-white">No qualified picks match your current filters</h3>
+        <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">Adjust your verdict, market category, status filter, or search query—or post a new &ge;70% qualified pick.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-mono"><span class="text-slate-300 font-semibold">0xAnalysis</span> &bull; Multi-Indicator Football Selection Engine</div>
+      <div>Probabilities represent statistical likelihood estimates (&ge;70% filter), not guarantees.</div>
+    </div>
+  </footer>
+
+  <!-- Modal: Post / Edit Qualified Pick -->
+  <div id="pickModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#111827] border border-slate-700/90 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold text-white font-mono">Post New Qualified Pick</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Enforces the &ge;70% cross-indicator probability screening rule.</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="pickForm" class="p-6 space-y-4">
+        <input type="hidden" id="editId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fixtureInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Fixture (Home vs Away) *</label>
+            <input id="fixtureInput" type="text" required placeholder="e.g. Arsenal vs Everton"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white" />
+          </div>
+
+          <div>
+            <label for="competitionInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Competition *</label>
+            <input id="competitionInput" type="text" required placeholder="e.g. Premier League (R17)"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="kickoffInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Kickoff Time *</label>
+            <input id="kickoffInput" type="text" required placeholder="e.g. 21:00 WAT"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white" />
+          </div>
+
+          <div>
+            <label for="marketCategoryInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Market Category *</label>
+            <select id="marketCategoryInput"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white">
+              <option value="Match Winner">Match Winner</option>
+              <option value="Goals Market">Goals Market</option>
+              <option value="Double Chance / DNB">Double Chance / DNB</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="marketInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Recommended Market *</label>
+            <input id="marketInput" type="text" required placeholder="e.g. Home Win (Arsenal)"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="probInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Est. Probability (%) *</label>
+            <input id="probInput" type="number" min="70" max="99" required value="75"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm font-mono text-white" />
+            <p id="autoVerdictPreview" class="text-[11px] font-mono text-amber-400 mt-1">Auto-Verdict: MODERATE SUPPORT</p>
+          </div>
+
+          <div>
+            <label for="dcProbInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Win/Draw DC % (Optional)</label>
+            <input id="dcProbInput" type="text" placeholder="e.g. 90% or N/A"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm font-mono text-white" />
+          </div>
+
+          <div>
+            <label for="confidenceInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Confidence Level</label>
+            <select id="confidenceInput"
+              class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white">
+              <option value="Moderate">Moderate</option>
+              <option value="Moderate-High">Moderate-High</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="rationaleInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Cross-Indicator Rationale *</label>
+          <textarea id="rationaleInput" rows="2" required placeholder="Summarize form, H2H, home/away splits, xG, and team news agreement..."
+            class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white"></textarea>
+        </div>
+
+        <div>
+          <label for="rejectedInput" class="block text-xs font-mono uppercase text-slate-400 mb-1.5">Rejected Alternative / Caution Note</label>
+          <input id="rejectedInput" type="text" placeholder="e.g. Over 3.5 Goals (high variance on 4-goal line)"
+            class="w-full px-3.5 py-2.5 bg-[#090D16] border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl text-sm text-white" />
+        </div>
+
+        <!-- Validation Error Banner -->
+        <div id="formError" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 font-medium">
+          Picks below 70% probability are automatically rejected under the 0xAnalysis screening discipline.
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+          <button id="cancelModalBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition">
+            Publish Qualified Pick
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Pre-populated 8 Qualified Picks from Tuesday, December 15, 2026
+    const DEFAULT_PICKS = [
+      {
+        id: 'pick-1',
+        fixture: 'Real Zaragoza vs FC Barcelona',
+        competition: 'Copa del Rey (R32)',
+        kickoff: '21:00 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Away Win (Barcelona)',
+        estProb: 82,
+        dcProb: '93%',
+        confidence: 'Moderate-High',
+        verdict: 'STRONG SUPPORT',
+        rationale: 'Overwhelming technical and squad depth superiority across divisions even accounting for cup rotation.',
+        rejectedPick: 'Over 3.5 Goals (high variance on a 4-goal line with rotated XI)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-2',
+        fixture: 'Al-Hazm vs Al Qadsiah',
+        competition: 'Saudi Pro League (R16)',
+        kickoff: '15:50 WAT',
+        marketCategory: 'Goals Market',
+        recommendedMarket: 'Over 1.5 Goals',
+        estProb: 78,
+        dcProb: 'N/A',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'H2H averages 3.0 goals; Al Qadsiah 2.46 xG & 36 GF vs Al-Hazem league-worst 2.12 xGA & 2.2 goals/game in last 5.',
+        rejectedPick: 'BTTS No (contradicted by both teams\' active scoring outlets)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-3',
+        fixture: 'CA Talleres Reserve vs Racing Club Reserve',
+        competition: 'Argentina Reserve League',
+        kickoff: '23:00 WAT',
+        marketCategory: 'Goals Market',
+        recommendedMarket: 'Over 1.5 Goals',
+        estProb: 76,
+        dcProb: 'N/A',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'Recent reserve meetings produced 1-7 and 2-3 scorelines alongside open youth/reserve play patterns.',
+        rejectedPick: 'Over 2.5 Goals (higher variance on 3-goal line due to reserve call-ups)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-4',
+        fixture: 'Ballymena United FC vs Linfield FC',
+        competition: 'NI League Cup (QF)',
+        kickoff: '20:45 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Away Win (Linfield)',
+        estProb: 75,
+        dcProb: '90%',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'Linfield are on a 20-match unbeaten run, strong recent wins (5-0, 3-0, 2-0), and hold overwhelming H2H dominance.',
+        rejectedPick: 'Over 2.5 Goals (cup tie dynamics & venue add goal-total variance)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-5',
+        fixture: 'Zamora CF vs Real Betis',
+        competition: 'Copa del Rey (R32)',
+        kickoff: '19:00 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Away Win (Real Betis)',
+        estProb: 72,
+        dcProb: '89%',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'Decisive top-flight vs lower-tier quality gap and single-leg knockout priority, tempered by cup rotation.',
+        rejectedPick: 'Over 1.5 Goals (missing full 5-match H2H, xG & lineup verification)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-6',
+        fixture: 'FC Cartagena vs Sevilla FC',
+        competition: 'Copa del Rey (R32)',
+        kickoff: '21:00 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Away Win (Sevilla)',
+        estProb: 72,
+        dcProb: '89%',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'Sevilla sit 5th in LaLiga with strong attacking depth against lower-tier Cartagena.',
+        rejectedPick: 'Over 3 Goals (Cartagena strong at home; cup tie variance on 3-goal line)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-7',
+        fixture: 'Al-Ahli Saudi FC vs Al-Ettifaq FC',
+        competition: 'Saudi Pro League (R16)',
+        kickoff: '18:00 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Home Win (Al Ahli)',
+        estProb: 71,
+        dcProb: '87%',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: '7 home wins, 2.56 xG (2nd in league), Ivan Toney in top scoring form (18G in 13), and superior table/H2H record.',
+        rejectedPick: 'Over 3 Goals (Al-Ettifaq tightened defensively to 1.2 GA in last 5)',
+        status: 'Pending'
+      },
+      {
+        id: 'pick-8',
+        fixture: 'Antequera CF vs Villarreal CF',
+        competition: 'Copa del Rey (R32)',
+        kickoff: '21:00 WAT',
+        marketCategory: 'Match Winner',
+        recommendedMarket: 'Away Win (Villarreal)',
+        estProb: 71,
+        dcProb: '88%',
+        confidence: 'Moderate',
+        verdict: 'MODERATE SUPPORT',
+        rationale: 'Villarreal\'s winning run across competitions and top-flight squad depth vs lower-division opposition.',
+        rejectedPick: 'Over 3 Goals (Antequera kept clean sheets in prior cup ties; rotation risk)',
+        status: 'Pending'
+      }
+    ];
+
+    const STORAGE_KEY = '0xAnalysis_qualified_picks_v1';
+
+    // Application State
+    let picks = [];
+    let activeFilters = {
+      verdict: 'ALL',
+      market: 'ALL',
+      status: 'ALL',
+      search: ''
+    };
+
+    // Load from localStorage safely
+    function loadPicks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            picks = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to parse saved picks:', err);
+      }
+      picks = JSON.parse(JSON.stringify(DEFAULT_PICKS));
+      savePicks();
+    }
+
+    // Save to localStorage
+    function savePicks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+      } catch (err) {
+        console.error('Failed to save picks:', err);
+      }
+    }
+
+    // Show non-intrusive toast message
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastDot = document.getElementById('toastDot');
+
+      toastMsg.textContent = message;
+      toastDot.className = `w-2.5 h-2.5 rounded-full ${
+        type === 'error' ? 'bg-rose-400' : type === 'warning' ? 'bg-amber-400' : 'bg-emerald-400'
+      }`;
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    // Update KPI Cards
+    function updateKPIs() {
+      const total = picks.length;
+      const strong = picks.filter(p => p.verdict === 'STRONG SUPPORT').length;
+      const moderate = picks.filter(p => p.verdict === 'MODERATE SUPPORT').length;
+      const avgProb = total > 0
+        ? (picks.reduce((acc, p) => acc + Number(p.estProb), 0) / total).toFixed(1) + '%'
+        : '0.0%';
+
+      const won = picks.filter(p => p.status === 'Won').length;
+      const lost = picks.filter(p => p.status === 'Lost').length;
+      const pending = picks.filter(p => p.status === 'Pending').length;
+      const settled = won + lost;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiStrong').textContent = strong;
+      document.getElementById('kpiModerate').textContent = moderate;
+      document.getElementById('kpiAvgProb').textContent = avgProb;
+
+      if (settled > 0) {
+        const winRate = ((won / settled) * 100).toFixed(1) + '%';
+        document.getElementById('kpiWinRate').textContent = winRate;
+        document.getElementById('kpiWinRate').className = `mt-1.5 text-2xl sm:text-3xl font-mono font-bold ${
+          (won / settled) >= 0.7 ? 'text-emerald-400' : 'text-amber-400'
+        }`;
+      } else {
+        document.getElementById('kpiWinRate').textContent = '—';
+        document.getElementById('kpiWinRate').className = 'mt-1.5 text-2xl sm:text-3xl font-mono font-bold text-white';
+      }
+
+      document.getElementById('kpiRecord').textContent = `${won}W - ${lost}L (${pending} Pending)`;
+    }
+
+    // Filter picks based on active controls
+    function getFilteredPicks() {
+      return picks.filter(pick => {
+        if (activeFilters.verdict !== 'ALL' && pick.verdict !== activeFilters.verdict) return false;
+        if (activeFilters.market !== 'ALL' && pick.marketCategory !== activeFilters.market) return false;
+        if (activeFilters.status !== 'ALL' && pick.status !== activeFilters.status) return false;
+
+        if (activeFilters.search.trim() !== '') {
+          const q = activeFilters.search.toLowerCase();
+          const haystack = `${pick.fixture} ${pick.competition} ${pick.recommendedMarket} ${pick.rationale}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Render Pick Cards
+    function renderPicks() {
+      const grid = document.getElementById('picksGrid');
+      const emptyState = document.getElementById('emptyState');
+      const visibleCount = document.getElementById('visibleCount');
+
+      const filtered = getFilteredPicks();
+      visibleCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(pick => {
+        const isStrong = pick.verdict === 'STRONG SUPPORT';
+        const verdictBadgeClass = isStrong
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
+          : 'bg-amber-500/15 text-amber-400 border-amber-500/40';
+
+        const barColorClass = isStrong
+          ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+          : 'bg-gradient-to-r from-amber-500 to-yellow-400';
+
+        const cardBorderClass = pick.status === 'Won'
+          ? 'border-emerald-500/50'
+          : pick.status === 'Lost'
+          ? 'border-rose-500/40'
+          : 'border-slate-800/90 hover:border-slate-700';
+
+        const hasDC = pick.dcProb && pick.dcProb !== 'N/A' && pick.dcProb.trim() !== '';
+
+        return `
+          <article class="bg-[#111827] border ${cardBorderClass} rounded-2xl p-5 flex flex-col justify-between transition duration-200 shadow-lg shadow-black/20">
+            <div>
+              <!-- Top Metadata Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                  <span class="px-2.5 py-1 rounded-lg bg-[#090D16] border border-slate-800 text-slate-300 font-semibold">
+                    ${escapeHTML(pick.kickoff)}
+                  </span>
+                  <span class="text-slate-400 truncate max-w-[200px] sm:max-w-[240px]" title="${escapeHTML(pick.competition)}">
+                    ${escapeHTML(pick.competition)}
+                  </span>
+                </div>
+
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${verdictBadgeClass}">
+                  ${escapeHTML(pick.verdict)}
+                </span>
+              </div>
+
+              <!-- Fixture Title -->
+              <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-3">
+                ${escapeHTML(pick.fixture)}
+              </h3>
+
+              <!-- Highlighted Recommended Market Box -->
+              <div class="bg-[#090D16] border border-slate-800/90 rounded-xl p-3.5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Recommended Market</div>
+                    <div class="text-base font-bold text-emerald-400 mt-0.5 flex items-center gap-2">
+                      <span>${escapeHTML(pick.recommendedMarket)}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    ${hasDC ? `
+                      <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono text-xs font-semibold" title="Double Chance Win or Draw Probability">
+                        Win/Draw: ${escapeHTML(pick.dcProb)}
+                      </span>
+                    ` : ''}
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 font-mono text-xs">
+                      ${escapeHTML(pick.confidence)}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Probability Gauge Bar -->
+                <div>
+                  <div class="flex items-center justify-between text-xs font-mono mb-1">
+                    <span class="text-slate-400">Cross-Indicator Likelihood</span>
+                    <span class="font-bold ${isStrong ? 'text-emerald-400' : 'text-amber-400'}">${escapeHTML(pick.estProb)}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full ${barColorClass} rounded-full transition-all duration-500" style="width: ${Math.min(100, Math.max(0, Number(pick.estProb)))}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rationale & Rejected Alternative -->
+              <div class="space-y-2.5 text-xs sm:text-[13px] leading-relaxed mb-4">
+                <div class="text-slate-300">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-emerald-400/90 font-semibold mr-1.5">Evidence:</span>
+                  ${escapeHTML(pick.rationale)}
+                </div>
+
+                ${pick.rejectedPick ? `
+                  <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-400">
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-rose-400/90 font-semibold mr-1.5">Rejected Pick:</span>
+                    ${escapeHTML(pick.rejectedPick)}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Card Footer: Result Tracker & Actions -->
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <!-- Result Status Selector -->
+              <div class="flex items-center gap-2">
+                <label for="status-${escapeHTML(pick.id)}" class="text-[11px] font-mono uppercase text-slate-500">Result:</label>
+                <select id="status-${escapeHTML(pick.id)}" onchange="updatePickStatus('${escapeHTML(pick.id)}', this.value)"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border focus:outline-none cursor-pointer transition ${
+                    pick.status === 'Won'
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
+                      : pick.status === 'Lost'
+                      ? 'bg-rose-500/15 text-rose-400 border-rose-500/40'
+                      : pick.status === 'Void'
+                      ? 'bg-slate-700/40 text-slate-300 border-slate-600'
+                      : 'bg-slate-900 text-slate-200 border-slate-700'
+                  }">
+                  <option value="Pending" ${pick.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Won" ${pick.status === 'Won' ? 'selected' : ''}>Won</option>
+                  <option value="Lost" ${pick.status === 'Lost' ? 'selected' : ''}>Lost</option>
+                  <option value="Void" ${pick.status === 'Void' ? 'selected' : ''}>Void / Push</option>
+                </select>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copySinglePick('${escapeHTML(pick.id)}')" title="Copy pick summary"
+                  class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-emerald-400 border border-slate-800 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                  </svg>
+                </button>
+
+                <button type="button" onclick="openEditModal('${escapeHTML(pick.id)}')" title="Edit pick"
+                  class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-sky-400 border border-slate-800 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                  </svg>
+                </button>
+
+                <button type="button" onclick="deletePick('${escapeHTML(pick.id)}')" title="Delete pick"
+                  class="p-2 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 border border-slate-800 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Update Status Handler
+    window.updatePickStatus = function(id, newStatus) {
+      const idx = picks.findIndex(p => p.id === id);
+      if (idx !== -1) {
+        picks[idx].status = newStatus;
+        savePicks();
+        updateKPIs();
+        renderPicks();
+        showToast(`Status updated to ${newStatus}`);
+      }
+    };
+
+    // Copy helper using fallback execCommand for iframe compatibility
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy text', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Copy Single Pick
+    window.copySinglePick = function(id) {
+      const p = picks.find(item => item.id === id);
+      if (!p) return;
+      const dcText = (p.dcProb && p.dcProb !== 'N/A') ? ` | Win/Draw: ${p.dcProb}` : '';
+      const formatted = `[0xAnalysis] ${p.fixture} (${p.competition} • ${p.kickoff})\nPick: ${p.recommendedMarket} (${p.estProb}% Est. Prob${dcText}) [${p.verdict}]\nRationale: ${p.rationale}`;
+      copyTextToClipboard(formatted);
+    };
+
+    // Delete Pick
+    window.deletePick = function(id) {
+      picks = picks.filter(p => p.id !== id);
+      savePicks();
+      updateKPIs();
+      renderPicks();
+      showToast('Pick removed from board', 'warning');
+    };
+
+    // Modal Controls
+    const modal = document.getElementById('pickModal');
+    const pickForm = document.getElementById('pickForm');
+    const probInput = document.getElementById('probInput');
+    const autoVerdictPreview = document.getElementById('autoVerdictPreview');
+    const formError = document.getElementById('formError');
+
+    function updateAutoVerdictLabel() {
+      const val = Number(probInput.value);
+      if (val < 70 || isNaN(val)) {
+        autoVerdictPreview.textContent = 'Auto-Verdict: REJECTED (<70% Threshold)';
+        autoVerdictPreview.className = 'text-[11px] font-mono text-rose-400 mt-1';
+      } else if (val >= 80) {
+        autoVerdictPreview.textContent = 'Auto-Verdict: STRONG SUPPORT (>=80%)';
+        autoVerdictPreview.className = 'text-[11px] font-mono text-emerald-400 mt-1';
+      } else {
+        autoVerdictPreview.textContent = 'Auto-Verdict: MODERATE SUPPORT (70-79%)';
+        autoVerdictPreview.className = 'text-[11px] font-mono text-amber-400 mt-1';
+      }
+    }
+
+    probInput.addEventListener('input', updateAutoVerdictLabel);
+
+    function openModal() {
+      document.getElementById('modalTitle').textContent = 'Post New Qualified Pick';
+      document.getElementById('editId').value = '';
+      pickForm.reset();
+      probInput.value = 75;
+      formError.classList.add('hidden');
+      updateAutoVerdictLabel();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.openEditModal = function(id) {
+      const p = picks.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = 'Edit Qualified Pick';
+      document.getElementById('editId').value = p.id;
+      document.getElementById('fixtureInput').value = p.fixture;
+      document.getElementById('competitionInput').value = p.competition;
+      document.getElementById('kickoffInput').value = p.kickoff;
+      document.getElementById('marketCategoryInput').value = p.marketCategory;
+      document.getElementById('marketInput').value = p.recommendedMarket;
+      probInput.value = p.estProb;
+      document.getElementById('dcProbInput').value = p.dcProb || '';
+      document.getElementById('confidenceInput').value = p.confidence;
+      document.getElementById('rationaleInput').value = p.rationale;
+      document.getElementById('rejectedInput').value = p.rejectedPick || '';
+      formError.classList.add('hidden');
+      updateAutoVerdictLabel();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('openModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    // Handle Form Submission
+    pickForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const estProb = Number(probInput.value);
+
+      if (isNaN(estProb) || estProb < 70 || estProb > 99) {
+        formError.classList.remove('hidden');
+        return;
+      }
+      formError.classList.add('hidden');
+
+      const verdict = estProb >= 80 ? 'STRONG SUPPORT' : 'MODERATE SUPPORT';
+      const editId = document.getElementById('editId').value;
+      const dcRaw = document.getElementById('dcProbInput').value.trim();
+
+      const pickObj = {
+        id: editId || `pick-${Date.now()}`,
+        fixture: document.getElementById('fixtureInput').value.trim(),
+        competition: document.getElementById('competitionInput').value.trim(),
+        kickoff: document.getElementById('kickoffInput').value.trim(),
+        marketCategory: document.getElementById('marketCategoryInput').value,
+        recommendedMarket: document.getElementById('marketInput').value.trim(),
+        estProb,
+        dcProb: dcRaw === '' ? 'N/A' : dcRaw,
+        confidence: document.getElementById('confidenceInput').value,
+        verdict,
+        rationale: document.getElementById('rationaleInput').value.trim(),
+        rejectedPick: document.getElementById('rejectedInput').value.trim(),
+        status: editId ? (picks.find(p => p.id === editId)?.status || 'Pending') : 'Pending'
+      };
+
+      if (editId) {
+        const idx = picks.findIndex(p => p.id === editId);
+        if (idx !== -1) picks[idx] = pickObj;
+        showToast('Qualified pick updated');
+      } else {
+        picks.unshift(pickObj);
+        showToast('New qualified pick published');
+      }
+
+      savePicks();
+      updateKPIs();
+      renderPicks();
+      closeModal();
+    });
+
+    // Wire up Filter Pills
+    function setupFilterGroup(containerId, filterKey, dataAttr) {
+      const container = document.getElementById(containerId);
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const val = btn.getAttribute(dataAttr);
+        if (!val) return;
+
+        activeFilters[filterKey] = val;
+
+        container.querySelectorAll('button').forEach(b => {
+          b.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
+        });
+        btn.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition bg-emerald-500 text-slate-950 font-semibold';
+
+        renderPicks();
+      });
+    }
+
+    setupFilterGroup('verdictFilters', 'verdict', 'data-verdict');
+    setupFilterGroup('marketFilters', 'market', 'data-market');
+    setupFilterGroup('statusFilters', 'status', 'data-status');
+
+    // Search Listener
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      activeFilters.search = e.target.value;
+      renderPicks();
+    });
+
+    // Copy Visible Slate
+    document.getElementById('copyAllBtn').addEventListener('click', () => {
+      const visible = getFilteredPicks();
+      if (visible.length === 0) {
+        showToast('No visible picks to copy', 'warning');
+        return;
+      }
+      const lines = visible.map((p, i) => {
+        const dc = (p.dcProb && p.dcProb !== 'N/A') ? ` | DC: ${p.dcProb}` : '';
+        return `${i + 1}. ${p.fixture} (${p.kickoff}) -> ${p.recommendedMarket} [${p.estProb}%${dc} | ${p.verdict}]`;
+      });
+      copyTextToClipboard(`0xAnalysis Qualified Picks (>=70% Filter):\n\n${lines.join('\n')}`);
+    });
+
+    // Export JSON Backup
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(picks, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', `0xAnalysis_Qualified_Picks_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('JSON backup exported');
+    });
+
+    // Import JSON Backup
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          const validPicks = imported.filter(p => Number(p.estProb) >= 70 && p.fixture && p.recommendedMarket);
+          if (validPicks.length === 0) {
+            showToast('No valid >=70% picks found in JSON', 'error');
+            return;
+          }
+          picks = validPicks;
+          savePicks();
+          updateKPIs();
+          renderPicks();
+          showToast(`Imported ${validPicks.length} qualified picks`);
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset to Default Slate (two-click confirmation without confirm())
+    let resetArmed = false;
+    let resetTimer = null;
+    const resetBtn = document.getElementById('resetBtn');
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = 'Click again to confirm';
+        resetBtn.classList.add('border-rose-500', 'text-rose-300');
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          resetBtn.textContent = 'Reset Slate';
+          resetBtn.classList.remove('border-rose-500', 'text-rose-300');
+        }, 3000);
+      } else {
+        clearTimeout(resetTimer);
+        resetArmed = false;
+        resetBtn.textContent = 'Reset Slate';
+        resetBtn.classList.remove('border-rose-500', 'text-rose-300');
+        picks = JSON.parse(JSON.stringify(DEFAULT_PICKS));
+        savePicks();
+        updateKPIs();
+        renderPicks();
+        showToast('Slate reset to Dec 15 default picks');
+      }
+    });
+
+    // Initialize Application
+    loadPicks();
+    updateKPIs();
+    renderPicks();
+  </script>
+</body>
+</html>
